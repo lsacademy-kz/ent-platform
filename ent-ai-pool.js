@@ -53,10 +53,13 @@
         })
       });
       const data = await res.json();
+      window.__ENT_POOL_LAST = { subject: key, status: res.status, error: data && data.error, got: data && data.items ? data.items.length : 0 };
       if (data && data.ok && Array.isArray(data.items) && data.items.length) {
         mergeIntoBank(key, data.items);
       }
-    } catch {}
+    } catch (e) {
+      window.__ENT_POOL_LAST = { subject: key, err: String(e) };
+    }
   }
 
   subjSel.addEventListener("change", function () {
