@@ -3,6 +3,8 @@
   const CODE_KEY = "ls_ent_only_code_v1";
   const PAY_PHONE = "77471794788";
   const PAY_URL = "https://" + "wa.me/" + PAY_PHONE;
+  const PRICE_6M = "5 990 ₸";
+  const PRICE_12M = "11 990 ₸";
 
   const gate = document.getElementById("gate");
   const app = document.getElementById("app");
@@ -10,6 +12,8 @@
   const subjSel = document.getElementById("subj");
   const langSel = document.getElementById("lang");
   if (!gate || !app || !startBtn || !subjSel) return;
+
+  let selectedPlan = "6m";
 
   const isKk = () => Boolean(langSel && langSel.value === "kk");
   const hasPaidCode = () => {
@@ -21,9 +25,12 @@
   };
 
   function getWaHref(kk) {
+    const planLabel = selectedPlan === "12m"
+      ? (kk ? "12 ай (" + PRICE_12M + ")" : "12 месяцев (" + PRICE_12M + ")")
+      : (kk ? "6 ай (" + PRICE_6M + ")" : "6 месяцев (" + PRICE_6M + ")");
     const waMsg = kk
-      ? "Сәлеметсіз бе! ҰБТ платформасына толық қолжетімділік кодын алғым келеді."
-      : "Здравствуйте! Хочу приобрести полный доступ (код) к платформе ЕНТ.";
+      ? "Сәлеметсіз бе! ҰБТ платформасына толық қолжетімділік кодын алғым келеді. Тариф: " + planLabel + "."
+      : "Здравствуйте! Хочу приобрести полный доступ (код) к платформе ЕНТ. Тариф: " + planLabel + ".";
     return PAY_URL + "?text=" + encodeURIComponent(waMsg);
   }
 
@@ -46,20 +53,45 @@
   app.insertBefore(badge, app.firstChild);
 
   const payNote = document.createElement("div");
-  payNote.style.cssText = "padding:10px 12px;border-radius:10px;background:#fefce8;border:1px solid #fde047;color:#713f12;font-size:13.5px;display:grid;gap:8px";
+  payNote.style.cssText = "padding:12px;border-radius:12px;background:#fefce8;border:1px solid #fde047;color:#713f12;font-size:13.5px;display:grid;gap:10px";
   const payText = document.createElement("div");
+
+  const plansRow = document.createElement("div");
+  plansRow.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px";
+
+  const btn6m = document.createElement("button");
+  btn6m.type = "button";
+  const btn12m = document.createElement("button");
+  btn12m.type = "button";
+  plansRow.append(btn6m, btn12m);
+
   const payLink = document.createElement("a");
   payLink.target = "_blank";
   payLink.rel = "noopener noreferrer";
-  payLink.style.cssText = "display:inline-block;text-align:center;padding:9px 12px;border-radius:10px;background:#0f2347;color:#fde68a;font-weight:700;text-decoration:none";
-  payNote.append(payText, payLink);
+  payLink.style.cssText = "display:inline-block;text-align:center;padding:10px 12px;border-radius:10px;background:#0f2347;color:#fde68a;font-weight:700;text-decoration:none";
+  payNote.append(payText, plansRow, payLink);
   gate.insertBefore(payNote, gate.firstChild);
+
+  function stylePlanBtn(btn, active) {
+    btn.style.cssText = active
+      ? "padding:10px 8px;border-radius:10px;border:2px solid #0f2347;background:#0f2347;color:#fde68a;font-weight:800;cursor:pointer;line-height:1.3"
+      : "padding:10px 8px;border-radius:10px;border:1.5px solid #cbd5e1;background:#ffffff;color:#0f172a;font-weight:700;cursor:pointer;line-height:1.3";
+  }
 
   function refreshLabels() {
     const kk = isKk();
+    btn6m.textContent = (kk ? "6 ай — " : "6 месяцев — ") + PRICE_6M;
+    btn12m.textContent = (kk ? "12 ай — " : "12 месяцев — ") + PRICE_12M;
+    stylePlanBtn(btn6m, selectedPlan === "6m");
+    stylePlanBtn(btn12m, selectedPlan === "12m");
+
     payLink.href = getWaHref(kk);
-    payLink.textContent = kk ? "Толық нұсқаны сатып алу (WhatsApp)" : "Приобрести полный доступ (WhatsApp)";
+    const chosenPrice = selectedPlan === "12m" ? PRICE_12M : PRICE_6M;
+    payLink.textContent = kk
+      ? ("WhatsApp арқылы төлеу — " + chosenPrice)
+      : ("Оплатить через WhatsApp — " + chosenPrice);
     openCodeBtn.textContent = kk ? "Менде код бар" : "У меня уже есть код";
+
     if (hasPaidCode()) {
       badge.classList.add("hide");
       payNote.classList.add("hide");
@@ -71,16 +103,26 @@
       : "Бесплатный режим: по 3 вопроса в каждом предмете";
   }
 
+  btn6m.onclick = function () {
+    selectedPlan = "6m";
+    refreshLabels();
+  };
+
+  btn12m.onclick = function () {
+    selectedPlan = "12m";
+    refreshLabels();
+  };
+
   function showPaywall(reason) {
     const kk = isKk();
     if (reason === "code") {
       payText.textContent = kk
-        ? "Толық қолжетімділікті ашу үшін ҰБТ кодын енгізіңіз (код жоқ болса, WhatsApp-қа жазыңыз):"
-        : "Введите код ЕНТ для полного доступа (если кода ещё нет, напишите в WhatsApp):";
+        ? "Толық қолжетімділікті ашу үшін ҰБТ кодын енгізіңіз немесе тарифті таңдап WhatsApp-қа жазыңыз:"
+        : "Введите код ЕНТ для полного доступа или выберите тариф и напишите в WhatsApp:";
     } else {
       payText.textContent = kk
-        ? "3 тегін сұрақ аяқталды. Толық нұсқаны (20 / 10 / 40 сұрақ) сатып алғыңыз келе ме?"
-        : "3 бесплатных вопроса пройдены. Хотите приобрести полный доступ (20 / 10 / 40 вопросов)?";
+        ? "3 тегін сұрақ аяқталды. Толық нұсқа (20 / 10 / 40 сұрақ) үшін тарифті таңдаңыз:"
+        : "3 бесплатных вопроса пройдены. Выберите тариф для полного доступа (20 / 10 / 40 вопросов):";
     }
     refreshLabels();
     payNote.classList.remove("hide");
@@ -116,12 +158,12 @@
           const kk = isKk();
           const t = document.createElement("div");
           t.textContent = kk
-            ? "Осы пәннің 3 тегін сұрағы аяқталды. Толық қолжетімділікті сатып алғыңыз келе ме?"
-            : "3 бесплатных вопроса по этому предмету пройдены. Хотите приобрести полный доступ?";
+            ? ("Осы пәннің 3 тегін сұрағы аяқталды. Тарифтер: 6 ай — " + PRICE_6M + ", 12 ай — " + PRICE_12M + ".")
+            : ("3 бесплатных вопроса по этому предмету пройдены. Тарифы: 6 месяцев — " + PRICE_6M + ", 12 месяцев — " + PRICE_12M + ".");
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "primary";
-          btn.textContent = kk ? "Толық қолжетімділікті ашу" : "Приобрести полный доступ";
+          btn.textContent = kk ? "Тарифті таңдау және ашу" : "Выбрать тариф и открыть доступ";
           btn.onclick = () => showPaywall("limit");
           card.append(t, btn);
           quizBox.appendChild(card);
