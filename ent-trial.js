@@ -28,6 +28,15 @@
     return PAY_URL + "?text=" + encodeURIComponent(waMsg);
   }
 
+  function trimFreeBank() {
+    if (hasPaidCode() || !window.BANK) return;
+    FREE_SUBJECTS.forEach(function (k) {
+      if (window.BANK[k] && Array.isArray(window.BANK[k].items)) {
+        window.BANK[k].items = window.BANK[k].items.slice(0, FREE_PER_SUBJECT);
+      }
+    });
+  }
+
   const badge = document.createElement("div");
   badge.style.cssText = "padding:8px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:13px;font-weight:700";
   app.insertBefore(badge, app.firstChild);
@@ -75,8 +84,10 @@
   }
 
   if (!hasPaidCode()) {
+    trimFreeBank();
     gate.classList.add("hide");
     app.classList.remove("hide");
+    if (typeof window.renderUI === "function") window.renderUI();
   }
 
   startBtn.addEventListener("click", function (ev) {
@@ -88,15 +99,8 @@
       showPaywall("profile");
       return;
     }
-    setTimeout(function () {
-      if (window.BANK && window.BANK[key] && Array.isArray(window.BANK[key].items)) {
-        window.BANK[key].items = window.BANK[key].items.slice(0, FREE_PER_SUBJECT);
-      }
-      if (typeof window.renderUI === "function") {
-        window.renderUI();
-      }
-    }, 0);
-  }, false);
+    trimFreeBank();
+  }, true);
 
   const quizBox = document.getElementById("quiz");
   if (quizBox) {
