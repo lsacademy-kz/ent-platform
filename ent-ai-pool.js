@@ -16,18 +16,24 @@
   }
 
   function mergeIntoBank(key, extra) {
-    if (!window.BANK[key] || !Array.isArray(extra) || !extra.length) return;
+    if (!window.BANK[key] || !Array.isArray(extra) || !extra.length) return 0;
     const cur = Array.isArray(window.BANK[key].items) ? window.BANK[key].items : [];
     const seen = new Set(cur.map((x) => (x && x.ru && x.ru.q ? String(x.ru.q).trim() : "")));
+    let added = 0;
     for (let i = 0; i < extra.length; i++) {
       const it = extra[i];
       const qText = it && it.ru && it.ru.q ? String(it.ru.q).trim() : "";
       if (qText && !seen.has(qText)) {
         seen.add(qText);
         cur.push(it);
+        added += 1;
       }
     }
     window.BANK[key].items = cur;
+    if (added > 0 && typeof window.renderUI === "function") {
+      window.renderUI();
+    }
+    return added;
   }
 
   async function syncSubject(key, wantTopup) {
@@ -68,6 +74,8 @@
   }
 
   if (getCode()) {
-    syncSubject(subjSel.value || "history", false);
+    Object.keys(window.BANK).forEach(function (k) {
+      if (!SKIP[k]) syncSubject(k, false);
+    });
   }
 })();
