@@ -1,5 +1,4 @@
 (function () {
-  const FREE_SUBJECTS = ["history", "math", "reading"];
   const FREE_PER_SUBJECT = 3;
   const CODE_KEY = "ls_ent_only_code_v1";
   const PAY_PHONE = "77471794788";
@@ -30,7 +29,7 @@
 
   function trimFreeBank() {
     if (hasPaidCode() || !window.BANK) return;
-    FREE_SUBJECTS.forEach(function (k) {
+    Object.keys(window.BANK).forEach(function (k) {
       if (window.BANK[k] && Array.isArray(window.BANK[k].items)) {
         window.BANK[k].items = window.BANK[k].items.slice(0, FREE_PER_SUBJECT);
       }
@@ -68,8 +67,8 @@
     }
     badge.classList.remove("hide");
     badgeText.textContent = kk
-      ? "Тегін режим: 3 негізгі пән, әрқайсысында 3 сұрақтан"
-      : "Бесплатный режим: 3 обязательных предмета по 3 вопроса";
+      ? "Тегін режим: барлық пәндер бойынша 3 сұрақтан"
+      : "Бесплатный режим: по 3 вопроса в каждом предмете";
   }
 
   function showPaywall(reason) {
@@ -78,14 +77,10 @@
       payText.textContent = kk
         ? "Толық қолжетімділікті ашу үшін ҰБТ кодын енгізіңіз (код жоқ болса, WhatsApp-қа жазыңыз):"
         : "Введите код ЕНТ для полного доступа (если кода ещё нет, напишите в WhatsApp):";
-    } else if (reason === "profile") {
-      payText.textContent = kk
-        ? "Бейіндік пәндер тек толық нұсқада ашылады. Толық қолжетімділікті сатып алғыңыз келе ме? WhatsApp-қа жазып, ҰБТ кодын енгізіңіз:"
-        : "Профильные предметы доступны только в полной версии. Хотите приобрести полный доступ? Напишите в WhatsApp и введите код ЕНТ:";
     } else {
       payText.textContent = kk
-        ? "3 тегін сұрақ аяқталды. Толық нұсқаны (20 / 10 / 40 сұрақ және барлық пәндер) сатып алғыңыз келе ме?"
-        : "3 бесплатных вопроса пройдены. Хотите приобрести полный доступ (20 / 10 / 40 вопросов и все предметы)?";
+        ? "3 тегін сұрақ аяқталды. Толық нұсқаны (20 / 10 / 40 сұрақ) сатып алғыңыз келе ме?"
+        : "3 бесплатных вопроса пройдены. Хотите приобрести полный доступ (20 / 10 / 40 вопросов)?";
     }
     refreshLabels();
     payNote.classList.remove("hide");
@@ -102,15 +97,8 @@
     if (typeof window.renderUI === "function") window.renderUI();
   }
 
-  startBtn.addEventListener("click", function (ev) {
+  startBtn.addEventListener("click", function () {
     if (hasPaidCode()) return;
-    const key = subjSel.value || "history";
-    if (FREE_SUBJECTS.indexOf(key) === -1) {
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
-      showPaywall("profile");
-      return;
-    }
     trimFreeBank();
   }, true);
 
