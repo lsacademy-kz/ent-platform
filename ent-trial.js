@@ -107,7 +107,8 @@
     const obs = new MutationObserver(function () {
       if (hasPaidCode()) return;
       const doneText = quizBox.querySelector("b");
-      if (doneText && /^(Результат:|Нәтиже:)/.test((doneText.textContent || "").trim())) {
+      const txt = doneText ? (doneText.textContent || "").trim() : "";
+      if (txt.indexOf("Результат:") === 0 || txt.indexOf("Нәтиже:") === 0) {
         if (!quizBox.querySelector("[data-ent-upsell='1']")) {
           const card = document.createElement("div");
           card.setAttribute("data-ent-upsell", "1");
