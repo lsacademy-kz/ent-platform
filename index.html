@@ -1,1 +1,399 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f2347">
+  <title>LS ACADEMY — ЕНТ / ҰБТ</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 16px 12px 40px; font-family: Arial, sans-serif; background: #f1f5f9; color: #0f172a; }
+    .wrap { max-width: 740px; margin: 0 auto; display: grid; gap: 12px; }
+    .top { background: #0f2347; color: #fff; border-radius: 16px; padding: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .brand { font-size: 19px; font-weight: 800; color: #fde68a; }
+    .sub { font-size: 13px; color: #cbd5e1; margin-top: 2px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 16px; padding: 16px; display: grid; gap: 10px; }
+    .row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    input, select, button { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid #94a3b8; }
+    button.primary { background: #1d4ed8; color: #fff; border: 0; font-weight: 700; cursor: pointer; }
+    button.ghost { background: #eef2ff; color: #0f2347; border: 1px solid #c7d2fe; font-weight: 600; cursor: pointer; }
+    button.opt { width: 100%; text-align: left; background: #f8fafc; color: #0f172a; border: 1.5px solid #cbd5e1; font-weight: 600; cursor: pointer; }
+    button.ok { background: #dcfce7; color: #14532d; border-color: #22c55e; }
+    button.no { background: #fee2e2; color: #7f1d1d; border-color: #ef4444; }
+    .meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13.5px; color: #475569; font-weight: 700; }
+    .exp { padding: 10px 12px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; font-size: 14px; color: #1e3a8a; line-height: 1.45; }
+    .rev { padding: 10px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 14px; line-height: 1.45; }
+    .err { color: #b91c1c; font-size: 13.5px; font-weight: 700; min-height: 18px; }
+    .hide { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div>
+        <div class="brand" id="brand"></div>
+        <div class="sub" id="subtitle"></div>
+      </div>
+      <select id="lang">
+        <option value="ru">Русский</option>
+        <option value="kk">Қазақша</option>
+      </select>
+    </header>
 
+    <section class="card" id="gate">
+      <b id="gateTitle"></b>
+      <input id="codeInp" placeholder="ENT-20270531-XXXX-XXXXXXXX" autocomplete="off">
+      <button type="button" class="primary" id="loginBtn"></button>
+      <div class="err" id="errBox"></div>
+    </section>
+
+    <section class="card hide" id="app">
+      <div class="row">
+        <b id="expInfo"></b>
+        <button type="button" class="ghost" id="logoutBtn"></button>
+      </div>
+      <div class="row" id="menuBox">
+        <select id="subj"></select>
+        <button type="button" class="primary" id="startBtn"></button>
+      </div>
+      <div id="quiz" style="display:grid;gap:10px"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const API = "https://" + "ent-worker.aakauntov85.workers.dev";
+      const STORE = "ls_ent_only_code_v1";
+      const LANG_KEY = "ls_ent_lang_v1";
+
+      const BANK = {
+        history: {
+          title: { ru: "История Казахстана", kk: "Қазақстан тарихы" },
+          items: [
+            {
+              a: 1,
+              ru: {
+                q: "В каком году было образовано Казахское ханство?",
+                o: ["1456 г.", "1465 г.", "1470 г.", "1482 г."],
+                e: "Традиционной датой образования Казахского ханства считается 1465 год (Западное Жетысу)."
+              },
+              kk: {
+                q: "Қазақ хандығы қай жылы құрылды?",
+                o: ["1456 ж.", "1465 ж.", "1470 ж.", "1482 ж."],
+                e: "Қазақ хандығының құрылған жылы ретінде 1465 жыл (Батыс Жетісу) қабылданған."
+              }
+            },
+            {
+              a: 1,
+              ru: {
+                q: "Кто основал Казахское ханство?",
+                o: ["Касым и Хакназар", "Керей и Жанибек", "Есим и Тауке", "Абылай и Абулхаир"],
+                e: "Султаны Керей и Жанибек откочевали в долину Чу и Таласа и основали ханство."
+              },
+              kk: {
+                q: "Қазақ хандығының негізін қалаған сұлтандар кімдер?",
+                o: ["Қасым мен Хақназар", "Керей мен Жәнібек", "Есім мен Тәуке", "Абылай мен Әбілқайыр"],
+                e: "Керей мен Жәнібек сұлтандар Шу мен Талас өңіріне қоныс аударып, хандық құрды."
+              }
+            },
+            {
+              a: 0,
+              ru: {
+                q: "При каком хане был составлен свод законов «Жеты Жаргы»?",
+                o: ["Тауке хан", "Касым хан", "Есим хан", "Жангир хан"],
+                e: "Свод законов «Жеты Жаргы» принят при Тауке хане с участием Толе би, Казыбек би и Айтеке би."
+              },
+              kk: {
+                q: "«Жеті Жарғы» заңдар жинағы қай ханның тұсында жасалды?",
+                o: ["Тәуке хан", "Қасым хан", "Есім хан", "Жәңгір хан"],
+                e: "«Жеті Жарғы» Тәуке хан тұсында Төле би, Қазыбек би және Әйтеке бидің қатысуымен қабылданды."
+              }
+            },
+            {
+              a: 1,
+              ru: {
+                q: "В каком году произошла Орбулакская битва?",
+                o: ["1635 г.", "1643 г.", "1680 г.", "1723 г."],
+                e: "В 1643 году отряд Жангир хана и Жалантос бахадура остановил джунгарское войско в ущелье Орбулак."
+              },
+              kk: {
+                q: "Орбұлақ шайқасы қай жылы болды?",
+                o: ["1635 ж.", "1643 ж.", "1680 ж.", "1723 ж."],
+                e: "1643 жылы Жәңгір хан мен Жалаңтөс баһадүр Орбұлақ шатқалында жоңғар әскерін тоқтатты."
+              }
+            },
+            {
+              a: 2,
+              ru: {
+                q: "Когда была принята действующая Конституция Республики Казахстан?",
+                o: ["16 декабря 1991 г.", "28 января 1993 г.", "30 августа 1995 г.", "10 декабря 1997 г."],
+                e: "Действующая Конституция РК принята на республиканском референдуме 30 августа 1995 года."
+              },
+              kk: {
+                q: "Қазақстан Республикасының қолданыстағы Конституциясы қашан қабылданды?",
+                o: ["1991 ж. 16 желтоқсан", "1993 ж. 28 қаңтар", "1995 ж. 30 тамыз", "1997 ж. 10 желтоқсан"],
+                e: "Қолданыстағы Конституция 1995 жылы 30 тамызда республикалық референдумда қабылданды."
+              }
+            }
+          ]
+        },
+        math: {
+          title: { ru: "Математическая грамотность", kk: "Математикалық сауаттылық" },
+          items: [
+            {
+              a: 1,
+              ru: {
+                q: "Товар стоил 8 000 ₸, затем цену снизили на 15%. Какова новая цена?",
+                o: ["6 500 ₸", "6 800 ₸", "7 000 ₸", "7 200 ₸"],
+                e: "15% от 8 000 = 1 200 ₸. Новая цена: 8 000 − 1 200 = 6 800 ₸."
+              },
+              kk: {
+                q: "Тауар 8 000 ₸ тұрды, кейін бағасы 15%-ға арзандады. Жаңа бағасы қанша?",
+                o: ["6 500 ₸", "6 800 ₸", "7 000 ₸", "7 200 ₸"],
+                e: "8 000-ның 15%-ы = 1 200 ₸. Жаңа бағасы: 8 000 − 1 200 = 6 800 ₸."
+              }
+            },
+            {
+              a: 2,
+              ru: {
+                q: "Поезд едет со скоростью 75 км/ч. Какое расстояние он проедет за 2 часа 24 минуты?",
+                o: ["165 км", "172 км", "180 км", "195 км"],
+                e: "2 ч 24 мин = 2,4 ч. Расстояние: 75 × 2,4 = 180 км."
+              },
+              kk: {
+                q: "Пойыз 75 км/сағ жылдамдықпен жүреді. 2 сағат 24 минутта қанша жол жүреді?",
+                o: ["165 км", "172 км", "180 км", "195 км"],
+                e: "2 сағ 24 мин = 2,4 сағ. Қашықтық: 75 × 2,4 = 180 км."
+              }
+            },
+            {
+              a: 0,
+              ru: {
+                q: "Найдите среднее арифметическое чисел 14, 18, 22 и 26.",
+                o: ["20", "21", "22", "24"],
+                e: "Сумма: 14 + 18 + 22 + 26 = 80. Делим на 4: 80 / 4 = 20."
+              },
+              kk: {
+                q: "14, 18, 22 және 26 сандарының арифметикалық ортасын табыңыз.",
+                o: ["20", "21", "22", "24"],
+                e: "Қосындысы: 14 + 18 + 22 + 26 = 80. 4-ке бөлеміз: 80 / 4 = 20."
+              }
+            }
+          ]
+        }
+      };
+
+      const el = (id) => document.getElementById(id);
+      const isKk = () => el("lang").value === "kk";
+      let lastExp = "";
+      let lastErr = "";
+      let curKey = "history";
+      let started = false;
+      let idx = 0;
+      let score = 0;
+      let pick = null;
+      let log = [];
+
+      try {
+        const savedLang = localStorage.getItem(LANG_KEY);
+        if (savedLang === "kk" || savedLang === "ru") el("lang").value = savedLang;
+      } catch {}
+
+      function formatExp() {
+        if (!lastExp) return "";
+        const d = lastExp;
+        const dateStr = d.slice(6, 8) + "." + d.slice(4, 6) + "." + d.slice(0, 4);
+        return isKk() ? ("Қолжетімді: " + dateStr + " дейін") : ("Доступ до: " + dateStr);
+      }
+
+      function errorText(code) {
+        const kk = isKk();
+        if (code === "expired") return kk ? "Код мерзімі аяқталды." : "Срок действия кода истёк.";
+        if (code === "network") return kk ? "Сервермен байланыс қатесі." : "Ошибка соединения с сервером.";
+        if (code === "invalid") return kk ? "ҰБТ коды қате." : "Неверный код ЕНТ.";
+        return "";
+      }
+
+      function fillSubjects() {
+        const keep = el("subj").value || curKey;
+        const kk = isKk();
+        el("subj").innerHTML = "";
+        Object.keys(BANK).forEach((k) => {
+          const opt = document.createElement("option");
+          opt.value = k;
+          opt.textContent = BANK[k].title[kk ? "kk" : "ru"] + " (" + BANK[k].items.length + ")";
+          el("subj").appendChild(opt);
+        });
+        el("subj").value = BANK[keep] ? keep : "history";
+      }
+
+      function renderUI() {
+        const kk = isKk();
+        document.documentElement.lang = kk ? "kk" : "ru";
+        el("brand").textContent = kk ? "LS ACADEMY • ҰБТ" : "LS ACADEMY • ЕНТ";
+        el("subtitle").textContent = kk ? "ҰБТ-ға дайындыққа арналған бөлек платформа" : "Отдельная платформа подготовки к ЕНТ";
+        el("gateTitle").textContent = kk ? "ҰБТ қолжетімділік кодын енгізіңіз" : "Введите код доступа ЕНТ";
+        el("loginBtn").textContent = kk ? "Кіру" : "Войти";
+        el("logoutBtn").textContent = kk ? "Кодты ауыстыру" : "Сменить код";
+        el("startBtn").textContent = kk ? "Тестті бастау" : "Начать тест";
+        el("expInfo").textContent = formatExp();
+        el("errBox").textContent = errorText(lastErr);
+        fillSubjects();
+        if (started) renderQuiz();
+      }
+
+      function renderQuiz() {
+        const kk = isKk();
+        const list = BANK[curKey].items;
+        const box = el("quiz");
+        box.innerHTML = "";
+
+        if (idx >= list.length) {
+          const res = document.createElement("b");
+          res.textContent = (kk ? "Нәтиже: " : "Результат: ") + score + " / " + list.length;
+          box.appendChild(res);
+
+          log.forEach((entry) => {
+            const it = list[entry.i];
+            const d = kk ? it.kk : it.ru;
+            const ok = entry.pick === it.a;
+            const row = document.createElement("div");
+            row.className = "rev";
+            const head = document.createElement("b");
+            head.textContent = (entry.i + 1) + ". " + (ok ? "✓ " : "✗ ") + d.q;
+            const tail = document.createElement("div");
+            tail.textContent = (kk ? "Дұрыс жауап: " : "Правильный ответ: ") + d.o[it.a] + " — " + d.e;
+            row.append(head, tail);
+            box.appendChild(row);
+          });
+
+          const again = document.createElement("button");
+          again.type = "button";
+          again.className = "primary";
+          again.textContent = kk ? "Қайта өту" : "Пройти заново";
+          again.onclick = () => {
+            idx = 0;
+            score = 0;
+            pick = null;
+            log = new Array();
+            renderQuiz();
+          };
+          box.appendChild(again);
+          return;
+        }
+
+        const item = list[idx];
+        const data = kk ? item.kk : item.ru;
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = (kk ? "Сұрақ " : "Вопрос ") + (idx + 1) + " / " + list.length + " • " + (kk ? "Ұпай: " : "Баллы: ") + score;
+        box.appendChild(meta);
+
+        const q = document.createElement("div");
+        q.style.cssText = "font-size:16.5px;font-weight:800;line-height:1.4";
+        q.textContent = (idx + 1) + ". " + data.q;
+        box.appendChild(q);
+
+        data.o.forEach((txt, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt" + (pick === null ? "" : i === item.a ? " ok" : i === pick ? " no" : "");
+          b.textContent = ["A", "B", "C", "D"][i] + ") " + txt;
+          b.onclick = () => {
+            if (pick !== null) return;
+            pick = i;
+            if (i === item.a) score += 1;
+            log.push({ i: idx, pick: i });
+            renderQuiz();
+          };
+          box.appendChild(b);
+        });
+
+        if (pick !== null) {
+          const exp = document.createElement("div");
+          exp.className = "exp";
+          exp.textContent = data.e;
+          box.appendChild(exp);
+
+          const nxt = document.createElement("button");
+          nxt.type = "button";
+          nxt.className = "primary";
+          nxt.textContent = idx + 1 < list.length
+            ? (kk ? "Келесі сұрақ" : "Следующий вопрос")
+            : (kk ? "Нәтижені көру" : "Показать результат");
+          nxt.onclick = () => {
+            idx += 1;
+            pick = null;
+            renderQuiz();
+          };
+          box.appendChild(nxt);
+        }
+      }
+
+      async function verify(code) {
+        const clean = String(code || "").replace(/\s+/g, "").toUpperCase();
+        lastErr = "";
+        el("errBox").textContent = "";
+        try {
+          const res = await fetch(API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code: clean })
+          });
+          const data = await res.json();
+          if (!data.ok) {
+            lastErr = data.error === "expired" ? "expired" : "invalid";
+            el("errBox").textContent = errorText(lastErr);
+            return;
+          }
+          try { localStorage.setItem(STORE, clean); } catch {}
+          lastExp = data.expires;
+          el("expInfo").textContent = formatExp();
+          el("gate").classList.add("hide");
+          el("app").classList.remove("hide");
+          started = true;
+          idx = 0;
+          score = 0;
+          pick = null;
+          log = new Array();
+          renderQuiz();
+        } catch {
+          lastErr = "network";
+          el("errBox").textContent = errorText(lastErr);
+        }
+      }
+
+      el("loginBtn").onclick = () => verify(el("codeInp").value);
+      el("startBtn").onclick = () => {
+        curKey = el("subj").value || "history";
+        started = true;
+        idx = 0;
+        score = 0;
+        pick = null;
+        log = new Array();
+        renderQuiz();
+      };
+      el("logoutBtn").onclick = () => {
+        try { localStorage.removeItem(STORE); } catch {}
+        lastExp = "";
+        started = false;
+        el("app").classList.add("hide");
+        el("gate").classList.remove("hide");
+      };
+      el("lang").onchange = () => {
+        try { localStorage.setItem(LANG_KEY, el("lang").value); } catch {}
+        renderUI();
+      };
+
+      renderUI();
+      let saved = "";
+      try { saved = localStorage.getItem(STORE) || ""; } catch {}
+      if (saved) {
+        el("codeInp").value = saved;
+        verify(saved);
+      }
+    })();
+  </script>
+</body>
+</html>
