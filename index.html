@@ -228,21 +228,20 @@
         el("subj").value = BANK[keep] ? keep : "history";
       }
 
-      function renderUI() {
+            function renderUI() {
         const kk = isKk();
         document.documentElement.lang = kk ? "kk" : "ru";
-                el("brand").textContent = kk ? "ҰБТ" : "ЕНТ";
-
+        el("brand").textContent = kk ? "ҰБТ" : "ЕНТ";
         el("subtitle").textContent = kk ? "ҰБТ-ға дайындыққа арналған бөлек платформа" : "Отдельная платформа подготовки к ЕНТ";
         el("gateTitle").textContent = kk ? "ҰБТ қолжетімділік кодын енгізіңіз" : "Введите код доступа ЕНТ";
-        
-        el("logoutBtn").textContent = kk ? "Кодты ауыстыру" : "Сменить код";
+        el("loginBtn").textContent = kk ? "Кіру" : "Войти";
         el("startBtn").textContent = kk ? "Тестті бастау" : "Начать тест";
         el("expInfo").textContent = formatExp();
         el("errBox").textContent = errorText(lastErr);
         fillSubjects();
         if (started) renderQuiz();
       }
+
 
       function renderQuiz() {
         const kk = isKk();
