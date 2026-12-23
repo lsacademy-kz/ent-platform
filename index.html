@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0f2347">
-  <title>LS ACADEMY — ЕНТ / ҰБТ</title>
+    <title>ЕНТ / ҰБТ</title>
+
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; padding: 16px 12px 40px; font-family: Arial, sans-serif; background: #f1f5f9; color: #0f172a; }
@@ -50,7 +51,7 @@
     <section class="card hide" id="app">
       <div class="row">
         <b id="expInfo"></b>
-        <button type="button" class="ghost" id="logoutBtn"></button>
+       
       </div>
       <div class="row" id="menuBox">
         <select id="subj"></select>
@@ -230,10 +231,11 @@
       function renderUI() {
         const kk = isKk();
         document.documentElement.lang = kk ? "kk" : "ru";
-        el("brand").textContent = kk ? "LS ACADEMY • ҰБТ" : "LS ACADEMY • ЕНТ";
+                el("brand").textContent = kk ? "ҰБТ" : "ЕНТ";
+
         el("subtitle").textContent = kk ? "ҰБТ-ға дайындыққа арналған бөлек платформа" : "Отдельная платформа подготовки к ЕНТ";
         el("gateTitle").textContent = kk ? "ҰБТ қолжетімділік кодын енгізіңіз" : "Введите код доступа ЕНТ";
-        el("loginBtn").textContent = kk ? "Кіру" : "Войти";
+        
         el("logoutBtn").textContent = kk ? "Кодты ауыстыру" : "Сменить код";
         el("startBtn").textContent = kk ? "Тестті бастау" : "Начать тест";
         el("expInfo").textContent = formatExp();
@@ -374,13 +376,7 @@
         log = new Array();
         renderQuiz();
       };
-      el("logoutBtn").onclick = () => {
-        try { localStorage.removeItem(STORE); } catch {}
-        lastExp = "";
-        started = false;
-        el("app").classList.add("hide");
-        el("gate").classList.remove("hide");
-      };
+      
       el("lang").onchange = () => {
         try { localStorage.setItem(LANG_KEY, el("lang").value); } catch {}
         renderUI();
