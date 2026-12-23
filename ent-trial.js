@@ -38,7 +38,12 @@
   }
 
   const badge = document.createElement("div");
-  badge.style.cssText = "padding:8px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:13px;font-weight:700";
+  badge.style.cssText = "padding:8px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px";
+  const badgeText = document.createElement("span");
+  const openCodeBtn = document.createElement("button");
+  openCodeBtn.type = "button";
+  openCodeBtn.style.cssText = "padding:0;border:0;background:transparent;color:#1d4ed8;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer";
+  badge.append(badgeText, openCodeBtn);
   app.insertBefore(badge, app.firstChild);
 
   const payNote = document.createElement("div");
@@ -55,20 +60,25 @@
     const kk = isKk();
     payLink.href = getWaHref(kk);
     payLink.textContent = kk ? "Толық нұсқаны сатып алу (WhatsApp)" : "Приобрести полный доступ (WhatsApp)";
+    openCodeBtn.textContent = kk ? "Менде код бар" : "У меня уже есть код";
     if (hasPaidCode()) {
       badge.classList.add("hide");
       payNote.classList.add("hide");
       return;
     }
     badge.classList.remove("hide");
-    badge.textContent = kk
+    badgeText.textContent = kk
       ? "Тегін режим: 3 негізгі пән, әрқайсысында 3 сұрақтан"
       : "Бесплатный режим: 3 обязательных предмета по 3 вопроса";
   }
 
   function showPaywall(reason) {
     const kk = isKk();
-    if (reason === "profile") {
+    if (reason === "code") {
+      payText.textContent = kk
+        ? "Толық қолжетімділікті ашу үшін ҰБТ кодын енгізіңіз (код жоқ болса, WhatsApp-қа жазыңыз):"
+        : "Введите код ЕНТ для полного доступа (если кода ещё нет, напишите в WhatsApp):";
+    } else if (reason === "profile") {
       payText.textContent = kk
         ? "Бейіндік пәндер тек толық нұсқада ашылады. Толық қолжетімділікті сатып алғыңыз келе ме? WhatsApp-қа жазып, ҰБТ кодын енгізіңіз:"
         : "Профильные предметы доступны только в полной версии. Хотите приобрести полный доступ? Напишите в WhatsApp и введите код ЕНТ:";
@@ -82,6 +92,8 @@
     app.classList.add("hide");
     gate.classList.remove("hide");
   }
+
+  openCodeBtn.onclick = () => showPaywall("code");
 
   if (!hasPaidCode()) {
     trimFreeBank();
