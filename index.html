@@ -456,7 +456,9 @@
         renderUI();
       };
 
-      renderUI();
+            window.BANK = BANK;
+      window.renderUI = renderUI;
+renderUI();
       let saved = "";
       try { saved = localStorage.getItem(STORE) || ""; } catch {}
       if (saved) {
@@ -464,6 +466,8 @@
         verify(saved);
       }
     })();
-  </script>
+  </script>  <script src="bank-1500.js"></script>
+  <script>if (window.renderUI) window.renderUI();</script>
+
 </body>
 </html>
