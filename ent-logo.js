@@ -7,7 +7,8 @@
   if (!textWrap) return;
 
   const svg =
-    '<svg xmlns="http://w3.org" viewBox="0 0 64 64">' +
+        '<svg xmlns="' + "http://" + "www.w3.org/2000/svg" + '" viewBox="0 0 64 64">' +
+
     '<rect width="64" height="64" rx="14" fill="#0f2347"/>' +
     '<rect x="3" y="3" width="58" height="58" rx="11" fill="none" stroke="#fde68a" stroke-width="2.5"/>' +
     '<path d="M32 11 L47 17 L32 23 L17 17 Z" fill="#fde68a"/>' +
